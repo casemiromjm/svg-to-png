@@ -56,10 +56,9 @@ namespace svg {
         XMLElement* elem = xml_elem->FirstChildElement();
 
         while (elem) {
-            // reading elements from the XML doc
-            const char* elem_name = elem->Name();
+            const string elem_name = elem->Name();
 
-            if (strcmp(elem_name, "circle") == 0) {
+            if (elem_name == "circle") {
                 // TODO: wrap this logic in a specific function (?)
                 Color fill = parse_color(elem->Attribute("fill"));
 
@@ -142,7 +141,7 @@ namespace svg {
 
                 //! Add the circle to the vector of SVG elements
                 svg_elements.push_back(new Circle(fill, p, r));
-            } else if (strcmp(elem_name, "ellipse") == 0) {
+            } else if (elem_name == "ellipse") {
 
                 // center of the ellipse
                 Point center {
@@ -164,7 +163,7 @@ namespace svg {
 
                 // Add the ellipse to the vector of SVG elements
                 svg_elements.push_back(ellipse_ptr);
-            } else if (strcmp(elem_name, "line") == 0) {
+            } else if (elem_name == "line") {
                 //! Get the color of the line
                 Color fill = parse_color(elem->Attribute("stroke"));
                 //! Get the X coordinate of the start of the line
@@ -271,7 +270,7 @@ namespace svg {
 
                 //! Add the line to the vector of SVG elements
                 svg_elements.push_back(new Line(fill, p1, p2));
-            } else if (strcmp(elem_name, "polyline") == 0) {
+            } else if (elem_name == "polyline") {
                 //! If the element is a polyline
                 //! Get the color of the polyline
                 Color fill = parse_color(elem->Attribute("stroke"));
@@ -348,7 +347,7 @@ namespace svg {
 
                 //! Add the polyline to the vector of SVG elements
                 svg_elements.push_back(new Polyline(fill, points));
-            } else if (strcmp(elem_name, "polygon") == 0) {
+            } else if (elem_name == "polygon") {
                 //! If the element is a polygon
                 Color fill = parse_color(elem->Attribute("fill"));
                 //! Vector of points for the polygon
@@ -450,7 +449,7 @@ namespace svg {
 
                 //! Add the polygon to the vector of SVG elements
                 svg_elements.push_back(new Polygon(fill, points));
-            } else if (strcmp(elem_name, "rect") == 0) {
+            } else if (elem_name == "rect") {
                 //! If the element is a rectangle
                 //! Get the color of the rectangle
                 Color fill = parse_color(elem->Attribute("fill"));
