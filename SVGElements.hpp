@@ -1,4 +1,4 @@
-//! @file shape.hpp
+//! @file SVGElements.hpp
 #ifndef __svg_SVGElements_hpp__
 #define __svg_SVGElements_hpp__
 
@@ -13,14 +13,15 @@ namespace svg {
         SVGElement();
         virtual ~SVGElement();
         virtual void draw(PNGImage& img) const = 0;
-        virtual void translate(const Point& p) const = 0;
-        virtual void rotate(const Point& origin, int degrees) = 0;
-        virtual void scale(const Point& origin, int v) = 0;
+        // TODO: temporary as {} so there is no compile error, but it should be pure virtual
+        virtual void translate(const Point& offset) {}
+        virtual void rotate(const Point& origin, int degrees) {}
+        virtual void scale(const Point& origin, int v) {}
     };
 
     // Declaration of namespace functions
-    // readSVG -> implement it in readSVG.cpp
-    // convert -> already given (DO NOT CHANGE) in convert.cpp
+    // readSVG -> implemented it in readSVG.cpp
+    // convert -> implemented in convert.cpp
 
     void readSVG(const std::string& svg_file,
                  Point& dimensions,
@@ -28,28 +29,29 @@ namespace svg {
     void convert(const std::string& svg_file,
                  const std::string& png_file);
 
-    /************************************************************
-    * @class Ellipse
-    *
-    * @brief A class representing an ellipse in an SVG. This class inherits from SVGElements and provides funcionality to define and draw a draw an ellipse with determined fill color, center point and radius.
-    ************************************************************/
+    /**
+     * @brief Represents an SVG ellipse with fill color, center point and x/y radii.
+     */
     class Ellipse : public SVGElement {
     public:
-        /************************************************************
-        * @brief Constructor for Ellipse. Initializes the Ellipse object with the specified fill color, center point, and radii along the x and y axes.
-        *
-        * @param fill is the color of the ellipse
-        * @param center is the point where the ellipse is centered
-        * @param radius is both the x and y radius of the ellipse
-        ************************************************************/
-        Ellipse(const Color& fill, const Point& center, const Point& radius);
 
-        /************************************************************
-        * @brief Draws the ellipse on a PNG image. This function overrides the draw method of the SVGElement class and draws the ellipse on the PNG image.
-        *
-        * @param img is the PNG image where the ellipse will be drawn
-        ************************************************************/
+        /**
+         * @brief Initializes the Ellipse object with the specified fill color, center point, and radii along the x and y axes.
+         *
+         * @param fill - Color of the ellipse
+         * @param center - Point where the ellipse is centered
+         * @param radii -  Both the x and y radii of the ellipse
+         */
+        Ellipse(const Color& fill, const Point& center, const Point& radii);
+
+        /**
+         * @brief Draws the ellipse on a PNG image.
+         *
+         * @param img is the PNG image where the ellipse will be drawn
+         */
         void draw(PNGImage& img) const override;
+
+        void translate(const Point& offset) override;
 
     private:
         //! Color of the ellipse.
@@ -57,7 +59,7 @@ namespace svg {
         //! Center of the ellipse.
         Point center;
         //! Radii of the ellipse.
-        Point radius;
+        Point radii;
     };
 
     /************************************************************

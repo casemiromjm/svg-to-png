@@ -112,76 +112,45 @@ namespace svg {
                 //! Add the circle to the vector of SVG elements
                 svg_elements.push_back(new Circle(fill, p, r));
             } else if (strcmp(elem_name, "ellipse") == 0) {
-                //! Get the X coordinate of the center of the ellipse
-                double cx = elem->DoubleAttribute("cx");
-                //! Get the Y coordinate of the center of the ellipse
-                double cy = elem->DoubleAttribute("cy");
-                //! Get the X radius of the ellipse
-                double rx = elem->DoubleAttribute("rx");
-                //! Get the Y radius of the ellipse
-                double ry = elem->DoubleAttribute("ry");
-                //! Get the color of the ellipse
+
+                // center of the ellipse
+                Point center {
+                    elem->IntAttribute("cx"),
+                    elem->IntAttribute("cy")
+                };
+
+                // ellipse radii
+                Point radii {
+                    elem->IntAttribute("rx"),
+                    elem->IntAttribute("ry")
+                };
+
                 Color fill = parse_color(elem->Attribute("fill"));
-                //! Get the translation values
-                double translate_x = 0.0, translate_y = 0.0;
-                //! Get the transform attribute
+
+                Ellipse* ellipse_ptr = new Ellipse(fill, center, radii);
+
+                Point translate_offset;
+
                 const char* transform_attr = elem->Attribute("transform");
-                const char* transform_origin_attr = elem->Attribute("transform-origin");
+                // const char* transform_origin_attr = elem->Attribute("transform-origin");
 
-                //! A point for the center of the ellipse
-                Point p;
-                p.x = cx;
-                p.y = cy;
-
-                //! A point for the radii of the ellipse
-                Point r;
-                r.x = rx;
-                r.y = ry;
-
-                //! Check if there is a transform attribute
+                // Check if there is a transform attribute
                 if (transform_attr != nullptr) {
-                    //! Get the transform attribute
-                    const char* translate_str = strstr(transform_attr, "translate");
-                    const char* scale_str = strstr(transform_attr, "scale");
 
-                    //! Check if there is a translate attribute
+                    // get the transform attributes used
+                    const char* translate_str = strstr(transform_attr, "translate");
+                    // const char* scale_str = strstr(transform_attr, "scale");
+                    // TODO: scale ellipse
+
                     if (translate_str != nullptr) {
-                        if (sscanf(translate_str, "translate(%lf %lf)", &translate_x, &translate_y) == 2) {
-                            //! Translate the X coordinate of the center of the ellipse
-                            p.x += translate_x;
-                            //! Translate the Y coordinate of the center of the ellipse
-                            p.y += translate_y;
-                        }
-                    } else if (scale_str != nullptr) {
-                        int scale = 0;
-                        if (sscanf(scale_str, "scale(%d)", &scale) == 1) {
-                            //! Check if there is a transform-origin attribute
-                            if (transform_origin_attr != nullptr) {
-                                Point origin;
-                                sscanf(transform_origin_attr, "%d %d", &origin.x, &origin.y);
-                                //! Scale the center of the ellipse with the origin
-                                p = p.scale(origin, scale);
-                                //! Scale the X radius of the ellipse
-                                r.x = r.x * scale;
-                                //! Scale the Y radius of the ellipse
-                                r.y = r.y * scale;
-                            } else {
-                                Point origin;
-                                origin.x = 0;
-                                origin.y = 0;
-                                //! Scale the center of the ellipse
-                                p = p.scale(origin, scale);
-                                //! Scale the X radius of the ellipse
-                                r.x = r.x * scale;
-                                //! Scale the Y radius of the ellipse
-                                r.y = r.y * scale;
-                            }
+                        if (sscanf(translate_str, "translate(%d %d)", &translate_offset.x, &translate_offset.y) == 2) {
+                            ellipse_ptr->translate(translate_offset);
                         }
                     }
                 }
 
-                //! Add the ellipse to the vector of SVG elements
-                svg_elements.push_back(new Ellipse(fill, p, r));
+                // Add the ellipse to the vector of SVG elements
+                svg_elements.push_back(ellipse_ptr);
             } else if (strcmp(elem_name, "line") == 0) {
                 //! Get the color of the line
                 Color fill = parse_color(elem->Attribute("stroke"));
