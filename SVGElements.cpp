@@ -31,14 +31,11 @@ namespace svg {
 
     Circle::Circle(const Color& fill,
                    const Point& center,
-                   const double& radius)
-        : fill(fill), center(center), radius(radius) {}
+                   const int radius)
+        : Ellipse(fill, center, {radius, radius}) {}
 
     void Circle::draw(PNGImage& img) const {
-        Point r;
-        r.x = radius;
-        r.y = radius;
-        img.draw_ellipse(center, r, fill);
+        img.draw_ellipse(center, radii, fill);
     }
 
     Polyline::Polyline(const Color& stroke,

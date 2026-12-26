@@ -55,7 +55,7 @@ namespace svg {
         void scale(const Point& origin, int v) override;
         void rotate(const Point& origin, int degrees) override;
 
-    private:
+    protected:
         //! Color of the ellipse.
         Color fill;
         //! Center of the ellipse.
@@ -64,36 +64,25 @@ namespace svg {
         Point radii;
     };
 
-    /************************************************************
-    * @class Circle
-    *
-    * @brief A class that represents a circle in a SVG image. This class inherits from SVGElements and provides funcionality to define and draw a draw a circle with determined fill color, center point and radius.
-    ************************************************************/
-    class Circle : public SVGElement {
+    /**
+     * @brief Represents an SVG circle with determined fill color, center point and radius.
+     */
+    class Circle : public Ellipse {
     public:
-        /************************************************************
-        * @brief Constructor for Circle. Initializes the Circle object with the specified fill color, center point, and radius.
-        *
-        * @param fill is the color of the circle
-        * @param center is the point where the circle is centered
-        * @param radius is the radius of the circle
-        ************************************************************/
-        Circle(const Color& fill, const Point& center, const double& radius);
+        /**
+         * Initializes the Circle object with the specified fill color, center point, and radius.
+         *
+         * @param fill - The color of the circle
+         * @param center - The point where the circle is centered
+         * @param radius - The radius of the circle
+         */
+        Circle(const Color& fill, const Point& center, const int radius);
 
-        /************************************************************
-        * @brief Draws the circle on a PNG image. This function overrides the draw method of the SVGElement class and draws the circle on the PNG image.
-        *
-        * @param img is the PNG image where the circle will be drawn
-        ************************************************************/
         void draw(PNGImage& img) const override;
 
-    private:
-        //! Color of the circle.
-        Color fill;
-        //! Center of the circle.
-        Point center;
-        //! Radius of the circle.
-        double radius;
+        // void translate(const Point& offset) override;
+        // void scale(const Point& origin, int v) override;
+        // void rotate(const Point& origin, int degrees) override;
     };
 
     /************************************************************
