@@ -1,3 +1,4 @@
+#include <sstream>
 #include <stdexcept>
 
 #include "SVGElements.hpp"
@@ -7,6 +8,36 @@ using namespace std;
 using namespace tinyxml2;
 
 namespace svg {
+
+    /**
+     * Apply all found transformations
+     *
+     * @param element - SVGElement to be transformed
+     * @param xml_elem - The original XML Node
+     */
+    void apply_transform(SVGElement* element, XMLElement* xml_elem) {
+        const char* transform_attr = xml_elem->Attribute("transform");
+        if (transform_attr == nullptr) return;
+        // TODO: transform origin
+
+        // prepare string for parsing with iss
+        string s = transform_attr;
+        for (char& c : s) {
+            if (c == '(' || c == ')' || c == ',') c = ' ';
+        }
+
+        istringstream iss(s);
+        string op;
+        while (iss >> op) {
+            // read whitespace separated tokens
+            if (op == "translate") {
+                Point offset;
+                iss >> offset.x >> offset.y;
+                element->translate(offset);
+            }
+            // TODO: add support for other transformations
+        }
+    }
 
     void readSVG(const string& svg_file, Point& dimensions, vector<SVGElement*>& svg_elements) {
         XMLDocument doc;
@@ -129,25 +160,7 @@ namespace svg {
 
                 Ellipse* ellipse_ptr = new Ellipse(fill, center, radii);
 
-                Point translate_offset;
-
-                const char* transform_attr = elem->Attribute("transform");
-                // const char* transform_origin_attr = elem->Attribute("transform-origin");
-
-                // Check if there is a transform attribute
-                if (transform_attr != nullptr) {
-
-                    // get the transform attributes used
-                    const char* translate_str = strstr(transform_attr, "translate");
-                    // const char* scale_str = strstr(transform_attr, "scale");
-                    // TODO: scale ellipse
-
-                    if (translate_str != nullptr) {
-                        if (sscanf(translate_str, "translate(%d %d)", &translate_offset.x, &translate_offset.y) == 2) {
-                            ellipse_ptr->translate(translate_offset);
-                        }
-                    }
-                }
+                apply_transform(ellipse_ptr, elem);
 
                 // Add the ellipse to the vector of SVG elements
                 svg_elements.push_back(ellipse_ptr);
