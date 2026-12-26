@@ -18,7 +18,12 @@ namespace svg {
     void apply_transform(SVGElement* element, XMLElement* xml_elem) {
         const char* transform_attr = xml_elem->Attribute("transform");
         if (transform_attr == nullptr) return;
-        // TODO: transform origin
+
+        Point origin{0, 0};
+        if (const char* transform_origin_attr = xml_elem->Attribute("transform-origin")) {
+            istringstream origin_ss(transform_origin_attr);
+            origin_ss >> origin.x >> origin.y;
+        }
 
         // prepare string for parsing with iss
         string s = transform_attr;
@@ -34,6 +39,10 @@ namespace svg {
                 Point offset;
                 iss >> offset.x >> offset.y;
                 element->translate(offset);
+            } else if (op == "scale") {
+                int factor;
+                iss >> factor;
+                element->scale(origin, factor);
             }
             // TODO: add support for other transformations
         }

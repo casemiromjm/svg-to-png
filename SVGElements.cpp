@@ -19,6 +19,12 @@ namespace svg {
         center = center.translate(offset);
     }
 
+    void Ellipse::scale(const Point &origin, int v) {
+        center = center.scale(origin, v);
+        // origin scale for radii is always 0, since it isnt a real point, just a clever way to store values
+        radii = radii.scale({0,0}, v);
+    }
+
     Circle::Circle(const Color& fill,
                    const Point& center,
                    const double& radius)

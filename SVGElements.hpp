@@ -52,6 +52,7 @@ namespace svg {
         void draw(PNGImage& img) const override;
 
         void translate(const Point& offset) override;
+        void scale(const Point& origin, int v) override;
 
     private:
         //! Color of the ellipse.
