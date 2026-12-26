@@ -53,6 +53,7 @@ namespace svg {
 
         void translate(const Point& offset) override;
         void scale(const Point& origin, int v) override;
+        void rotate(const Point& origin, int degrees) override;
 
     private:
         //! Color of the ellipse.

@@ -25,6 +25,10 @@ namespace svg {
         radii = radii.scale({0,0}, v);
     }
 
+    void Ellipse::rotate(const Point &origin, int degrees) {
+        center = center.rotate(origin, degrees);
+    }
+
     Circle::Circle(const Color& fill,
                    const Point& center,
                    const double& radius)

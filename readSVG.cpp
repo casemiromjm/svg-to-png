@@ -43,8 +43,11 @@ namespace svg {
                 int factor;
                 iss >> factor;
                 element->scale(origin, factor);
+            } else if (op == "rotate") {
+                int degrees;
+                iss >> degrees;
+                element->rotate(origin, degrees);
             }
-            // TODO: add support for other transformations
         }
     }
 
