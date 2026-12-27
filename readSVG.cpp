@@ -71,88 +71,20 @@ namespace svg {
             const string elem_name = elem->Name();
 
             if (elem_name == "circle") {
-                // TODO: wrap this logic in a specific function (?)
                 Color fill = parse_color(elem->Attribute("fill"));
 
-                // TODO: create the center point directly. how to handle int vs double
-                double cx = elem->DoubleAttribute("cx");
-                double cy = elem->DoubleAttribute("cy");
-                double r = elem->DoubleAttribute("r");
+                Point center {
+                    elem->IntAttribute("cx"),
+                    elem->IntAttribute("cy")
+                };
+                int r = elem->IntAttribute("r");
 
-                double translate_x = 0.0, translate_y = 0.0;
-                double degrees = 0;
-                int scale = 0;
+                Circle* circle = new Circle(fill, center, r);
 
-                //! Get the transform attribute
-                const char* transform_attr = elem->Attribute("transform");
-                //! Get the transform-origin attribute
-                const char* transform_origin_attr = elem->Attribute("transform-origin");
-
-                //! A point for the center of the circle
-                Point p;
-                p.x = cx;
-                p.y = cy;
-
-                //! Check if there is a transform attribute
-                if (transform_attr != nullptr) {
-                    //! Get the transform attribute
-                    const char* translate_str = strstr(transform_attr, "translate");
-                    const char* rotate_str = strstr(transform_attr, "rotate");
-                    const char* scale_str = strstr(transform_attr, "scale");
-
-                    if (translate_str != nullptr) {
-                        //! Check if there is a translate attribute
-                        if (sscanf(translate_str, "translate(%lf %lf)", &translate_x, &translate_y) == 2) {
-                            //! Translate the X coordinate of the center of the circle
-                            p.x += translate_x;
-                            //! Translate the Y coordinate of the center of the circle
-                            p.y += translate_y;
-                        }
-                    } else if (rotate_str != nullptr) {
-                        //! Check if there is a rotate attribute
-                        if (sscanf(rotate_str, "rotate(%lf)", &degrees) == 1) {
-                            //! Check if there is a transform-origin attribute
-                            if (transform_origin_attr != nullptr) {
-                                //! Get the origin of the rotation
-                                Point origin;
-                                sscanf(transform_origin_attr, "%d %d", &origin.x, &origin.y);
-                                //! Rotate the center of the circle
-                                p = p.rotate(origin, degrees);
-                            } else {
-                                //! Rotate the center of the circle
-                                Point origin;
-                                origin.x = 0;
-                                origin.y = 0;
-                                p = p.rotate(origin, degrees);
-                            }
-                        }
-                    } else if (scale_str != nullptr) {
-                        //! Check if there is a scale attribute
-                        if (sscanf(scale_str, "scale(%d)", &scale) == 1) {
-                            //! Check if there is a transform-origin attribute
-                            if (transform_origin_attr != nullptr) {
-                                //! Get the origin of the scale
-                                Point origin;
-                                sscanf(transform_origin_attr, "%d %d", &origin.x, &origin.y);
-                                //! Scale the center of the circle
-                                p = p.scale(origin, scale);
-                                //! Scale the radius of the circle
-                                r = r * scale;
-                            } else {
-                                Point origin;
-                                origin.x = 0;
-                                origin.y = 0;
-                                //! Scale the center of the circle
-                                p = p.scale(origin, scale);
-                                //! Scale the radius of the circle
-                                r = r * scale;
-                            }
-                        }
-                    }
-                }
+                apply_transform(circle, elem);
 
                 //! Add the circle to the vector of SVG elements
-                svg_elements.push_back(new Circle(fill, p, r));
+                svg_elements.push_back(circle);
             } else if (elem_name == "ellipse") {
 
                 // center of the ellipse

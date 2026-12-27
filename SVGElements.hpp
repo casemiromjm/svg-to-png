@@ -55,7 +55,7 @@ namespace svg {
         void scale(const Point& origin, int v) override;
         void rotate(const Point& origin, int degrees) override;
 
-    protected:
+    private:
         //! Color of the ellipse.
         Color fill;
         //! Center of the ellipse.
@@ -78,11 +78,7 @@ namespace svg {
          */
         Circle(const Color& fill, const Point& center, const int radius);
 
-        void draw(PNGImage& img) const override;
-
-        // void translate(const Point& offset) override;
-        // void scale(const Point& origin, int v) override;
-        // void rotate(const Point& origin, int degrees) override;
+        // inherits all other methods from the ellipse
     };
 
     /************************************************************

@@ -34,10 +34,6 @@ namespace svg {
                    const int radius)
         : Ellipse(fill, center, {radius, radius}) {}
 
-    void Circle::draw(PNGImage& img) const {
-        img.draw_ellipse(center, radii, fill);
-    }
-
     Polyline::Polyline(const Color& stroke,
                        const std::vector<Point>& points)
         : stroke(stroke), points(points) {}
