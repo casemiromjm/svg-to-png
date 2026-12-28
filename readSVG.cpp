@@ -11,6 +11,7 @@ using namespace tinyxml2;
 
 namespace svg {
     // internal helpers (kind of a TOC)
+    using IdMap = unordered_map<string, svg::SVGElement*>;
     void apply_transform(SVGElement* element, const XMLElement* xml_elem);
     vector<Point> parse_points(const XMLElement* xml_elem);
     Ellipse* parse_ellipse(const XMLElement* xml_elem);
@@ -19,15 +20,12 @@ namespace svg {
     Line* parse_line(const XMLElement* xml_elem);
     Polygon* parse_polygon(const XMLElement* xml_elem);
     Rect* parse_rect(const XMLElement* xml_elem);
-    GroupElement* parse_group(const XMLElement* xml_elem);
-    UseElement* parse_use(const XMLElement* xml_elem);
-
-    // maps an id to its SVGElement
-    unordered_map<string, SVGElement*> id_to_elem = {};
+    GroupElement* parse_group(const XMLElement* xml_elem, IdMap& id_to_elem);
+    UseElement* parse_use(const XMLElement* xml_elem, const IdMap& id_to_elem);
 
     // Main functions
 
-    SVGElement* parse_element(const XMLElement* xml_elem) {
+    SVGElement* parse_element(const XMLElement* xml_elem, IdMap& id_to_elem) {
         string elem_name = xml_elem->Name();
 
         SVGElement* svg_elem = nullptr;
@@ -45,9 +43,9 @@ namespace svg {
         } else if (elem_name == "rect") {
             svg_elem = parse_rect(xml_elem);
         } else if (elem_name == "g") {
-            svg_elem = parse_group(xml_elem);
+            svg_elem = parse_group(xml_elem, id_to_elem);
         } else if (elem_name == "use") {
-            svg_elem = parse_use(xml_elem);
+            svg_elem = parse_use(xml_elem, id_to_elem);
         }
 
         string id = xml_elem->Attribute("id") ? xml_elem->Attribute("id") : "";
@@ -74,9 +72,12 @@ namespace svg {
         // init reading
         const XMLElement* elem = xml_elem->FirstChildElement();
 
+        // maps an id to its SVGElement
+        IdMap id_to_elem = {};
+
         while (elem) {
 
-            SVGElement* svg_elem = parse_element(elem);
+            SVGElement* svg_elem = parse_element(elem, id_to_elem);
             svg_elements.push_back(svg_elem);
 
             //! Move to the next element
@@ -244,13 +245,13 @@ namespace svg {
         return rect;
     }
 
-    GroupElement* parse_group(const XMLElement* xml_elem) {
+    GroupElement* parse_group(const XMLElement* xml_elem, IdMap& id_to_elem) {
         GroupElement* group = new GroupElement();
 
         const XMLElement* curr = xml_elem->FirstChildElement();
 
         while (curr) {
-            SVGElement* svg_elem = parse_element(curr);
+            SVGElement* svg_elem = parse_element(curr, id_to_elem);
             group->addElement(svg_elem);
 
             curr = curr->NextSiblingElement();
@@ -261,7 +262,7 @@ namespace svg {
         return group;
     }
 
-    UseElement* parse_use(const XMLElement* xml_elem) {
+    UseElement* parse_use(const XMLElement* xml_elem, const IdMap& id_to_elem) {
         string id = xml_elem->Attribute("href");
         id = id.substr(1);
         UseElement* use = new UseElement(id_to_elem.at(id));
