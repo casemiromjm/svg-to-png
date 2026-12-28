@@ -11,6 +11,10 @@ namespace svg {
                      const Point& radii)
         : fill(fill), center(center), radii(radii) {}
 
+    Ellipse* Ellipse::clone() const {
+        return new Ellipse(fill, center, radii);
+    }
+
     void Ellipse::draw(PNGImage& img) const {
         img.draw_ellipse(center, radii, fill);
     }
@@ -34,12 +38,21 @@ namespace svg {
                    const int radius)
         : Ellipse(fill, center, {radius, radius}) {}
 
+    Circle* Circle::clone() const {
+        return new Circle(*this);
+    }
+
     Polyline::Polyline(const Color& stroke,
                        const std::vector<Point>& points)
         : stroke(stroke), points(points) {}
 
+    Polyline* Polyline::clone() const {
+        return new Polyline(stroke, points);
+    }
+
     void Polyline::draw(PNGImage& img) const {
-        for (size_t i = 0; i < points.size() - 1; i++) {
+        // this is safer than using i < points.size() - 1. the second cause an underflow problem when the polyline is empty (size_t goes to larger num instead of a negative)
+        for (size_t i = 0; i + 1 < points.size(); i++) {
             img.draw_line(points[i], points[i + 1], stroke);
         }
     }
@@ -68,9 +81,17 @@ namespace svg {
         // not ambiguos since we there is only the constructor using vector
         : Polyline(stroke, {start, end}) {}
 
+    Line* Line::clone() const {
+        return new Line(*this);
+    }
+
     Polygon::Polygon(const Color& fill,
                      const std::vector<Point>& points)
         : fill(fill), points(points) {}
+
+    Polygon* Polygon::clone() const {
+        return new Polygon(fill, points);
+    }
 
     void Polygon::draw(PNGImage& img) const {
         img.draw_polygon(points, fill);
@@ -108,6 +129,10 @@ namespace svg {
             }
         ) {}
 
+    Rect* Rect::clone() const {
+        return new Rect(*this);
+    }
+
     // create an empty vector by default
     GroupElement::GroupElement() = default;
 
@@ -118,6 +143,16 @@ namespace svg {
         for (auto element : elements) {
             delete element;
         }
+    }
+
+    GroupElement* GroupElement::clone() const {
+        std::vector<SVGElement*> elements;
+
+        for (const auto elem : this->elements) {
+            elements.push_back(elem->clone());
+        }
+
+        return new GroupElement(elements);
     }
 
     void GroupElement::draw(PNGImage& img) const {
@@ -148,4 +183,29 @@ namespace svg {
         elements.push_back(element);
     }
 
+    UseElement::UseElement(const SVGElement* svg) : element(svg->clone()) {}
+
+    UseElement* UseElement::clone() const {
+        return new UseElement(element);
+    }
+
+    UseElement::~UseElement() {
+        delete element;
+    }
+
+    void UseElement::draw(PNGImage &img) const {
+        element->draw(img);
+    }
+
+    void UseElement::translate(const Point &offset) {
+        element->translate(offset);
+    }
+
+    void UseElement::scale(const Point &origin, int v) {
+        element->scale(origin, v);
+    }
+
+    void UseElement::rotate(const Point &origin, int degrees) {
+        element->rotate(origin, degrees);
+    }
 }

@@ -5,6 +5,7 @@
 #include "Color.hpp"
 #include "Point.hpp"
 #include "PNGImage.hpp"
+#include <vector>
 
 namespace svg {
 
@@ -12,6 +13,8 @@ namespace svg {
     public:
         SVGElement();
         virtual ~SVGElement();
+        // Creates a deep clone the SVGElement
+        virtual SVGElement* clone() const = 0;
         virtual void draw(PNGImage& img) const = 0;
         virtual void translate(const Point& offset) = 0;
         virtual void rotate(const Point& origin, int degrees) = 0;
@@ -42,6 +45,8 @@ namespace svg {
          * @param radii -  Both the x and y radii of the ellipse
          */
         Ellipse(const Color& fill, const Point& center, const Point& radii);
+
+        Ellipse* clone() const override;
 
         /**
          * @brief Draws the ellipse on a PNG image.
@@ -76,6 +81,9 @@ namespace svg {
          * @param radius - The radius of the circle
          */
         Circle(const Color& fill, const Point& center, const int radius);
+        Circle(const Circle&) = default;
+
+        Circle* clone() const override;
 
         // inherits all other methods from the ellipse
     };
@@ -92,6 +100,8 @@ namespace svg {
          * @param points - A vector of points that define the polyline
          */
         Polyline(const Color& stroke, const std::vector<Point>& points);
+
+        Polyline* clone() const override;
 
         /**
          * Draws the polyline on a PNG image.
@@ -122,6 +132,9 @@ namespace svg {
          * @param end - The point where the line ends
          */
         Line(const Color& stroke, const Point& start, const Point& end);
+        Line(const Line&) = default;
+
+        Line* clone() const override;
     };
 
     class Polygon : public SVGElement {
@@ -132,6 +145,8 @@ namespace svg {
          * @param points - vector of points that define the polygon
          */
         Polygon(const Color& fill, const std::vector<Point>& points);
+
+        Polygon* clone() const override;
 
         void draw(PNGImage& img) const override;
         void translate(const Point& offset) override;
@@ -159,6 +174,9 @@ namespace svg {
              const int width,
              const int height
         );
+        Rect(const Rect&) = default;
+
+        Rect* clone() const override;
     };
 
     class GroupElement : public SVGElement {
@@ -168,6 +186,8 @@ namespace svg {
          * Initializes the GroupElement object with an empty vector of SVG elements.
          */
         GroupElement();
+
+        GroupElement* clone() const override;
 
         /**
          * Initializes the GroupElement object with the specified vector of SVG elements.
@@ -203,6 +223,31 @@ namespace svg {
     private:
         //! Vector of SVG elements that are grouped together.
         std::vector<SVGElement*> elements;
+    };
+
+    class UseElement : public SVGElement {
+    public:
+        /*
+         * Initialise UseElement. element is set to a clone of svg.
+         */
+        UseElement(const SVGElement* svg);
+        ~UseElement();
+
+        UseElement* clone() const override;
+
+        // copy constructor. Disabled for safety!
+        UseElement(const UseElement&) = delete;
+
+        // assignment (copy) operator. Disabled for safety!
+        UseElement& operator=(const UseElement&) = delete;
+
+        void draw(PNGImage& img) const override;
+        void translate(const Point& offset) override;
+        void scale(const Point& origin, int v) override;
+        void rotate(const Point& origin, int degrees) override;
+
+    private:
+        SVGElement* element;
     };
 
 }

@@ -48,6 +48,7 @@ Example:
 - polygon
 - rect
 - group
+- use
 
 ### Transforms
 
