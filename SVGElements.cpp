@@ -11,6 +11,10 @@ namespace svg {
                      const Point& radii)
         : fill(fill), center(center), radii(radii) {}
 
+    Ellipse* Ellipse::clone() const {
+        return new Ellipse(fill, center, radii);
+    }
+
     void Ellipse::draw(PNGImage& img) const {
         img.draw_ellipse(center, radii, fill);
     }
@@ -37,6 +41,10 @@ namespace svg {
     Polyline::Polyline(const Color& stroke,
                        const std::vector<Point>& points)
         : stroke(stroke), points(points) {}
+
+    Polyline* Polyline::clone() const {
+        return new Polyline(stroke, points);
+    }
 
     void Polyline::draw(PNGImage& img) const {
         for (size_t i = 0; i < points.size() - 1; i++) {
@@ -71,6 +79,10 @@ namespace svg {
     Polygon::Polygon(const Color& fill,
                      const std::vector<Point>& points)
         : fill(fill), points(points) {}
+
+    Polygon* Polygon::clone() const {
+        return new Polygon(fill, points);
+    }
 
     void Polygon::draw(PNGImage& img) const {
         img.draw_polygon(points, fill);
@@ -120,6 +132,16 @@ namespace svg {
         }
     }
 
+    GroupElement* GroupElement::clone() const {
+        std::vector<SVGElement*> elements;
+
+        for (const auto elem : this->elements) {
+            elements.push_back(elem->clone());
+        }
+
+        return new GroupElement(elements);
+    }
+
     void GroupElement::draw(PNGImage& img) const {
         for (const auto& element : elements) {
             element->draw(img);
@@ -148,4 +170,29 @@ namespace svg {
         elements.push_back(element);
     }
 
+    UseElement::UseElement(const SVGElement* svg) : element(svg->clone()) {}
+
+    UseElement* UseElement::clone() const {
+        return new UseElement(element);
+    }
+
+    UseElement::~UseElement() {
+        delete element;
+    }
+
+    void UseElement::draw(PNGImage &img) const {
+        element->draw(img);
+    }
+
+    void UseElement::translate(const Point &offset) {
+        element->translate(offset);
+    }
+
+    void UseElement::scale(const Point &origin, int v) {
+        element->scale(origin, v);
+    }
+
+    void UseElement::rotate(const Point &origin, int degrees) {
+        element->rotate(origin, degrees);
+    }
 }

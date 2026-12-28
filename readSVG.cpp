@@ -1,5 +1,6 @@
 #include <sstream>
 #include <stdexcept>
+#include <unordered_map>
 #include <vector>
 
 #include "SVGElements.hpp"
@@ -19,6 +20,10 @@ namespace svg {
     Polygon* parse_polygon(const XMLElement* xml_elem);
     Rect* parse_rect(const XMLElement* xml_elem);
     GroupElement* parse_group(const XMLElement* xml_elem);
+    UseElement* parse_use(const XMLElement* xml_elem);
+
+    // maps an id to its SVGElement
+    unordered_map<string, SVGElement*> id_to_elem = {};
 
     // Main functions
 
@@ -41,6 +46,13 @@ namespace svg {
             svg_elem = parse_rect(xml_elem);
         } else if (elem_name == "g") {
             svg_elem = parse_group(xml_elem);
+        } else if (elem_name == "use") {
+            svg_elem = parse_use(xml_elem);
+        }
+
+        string id = xml_elem->Attribute("id") ? xml_elem->Attribute("id") : "";
+        if (!id.empty()) {
+            id_to_elem[id] = svg_elem;
         }
 
         return svg_elem;
@@ -247,5 +259,15 @@ namespace svg {
         apply_transform(group, xml_elem);
 
         return group;
+    }
+
+    UseElement* parse_use(const XMLElement* xml_elem) {
+        string id = xml_elem->Attribute("href");
+        id = id.substr(1);
+        UseElement* use = new UseElement(id_to_elem.at(id));
+
+        apply_transform(use, xml_elem);
+
+        return use;
     }
 }
