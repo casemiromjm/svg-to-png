@@ -108,112 +108,24 @@ namespace svg {
                 // Add the ellipse to the vector of SVG elements
                 svg_elements.push_back(ellipse_ptr);
             } else if (elem_name == "line") {
-                //! Get the color of the line
                 Color fill = parse_color(elem->Attribute("stroke"));
-                //! Get the X coordinate of the start of the line
-                double x1 = elem->DoubleAttribute("x1");
-                //! Get the Y coordinate of the start of the line
-                double y1 = elem->DoubleAttribute("y1");
-                //! Get the X coordinate of the end of the line
-                double x2 = elem->DoubleAttribute("x2");
-                //! Get the Y coordinate of the end of the line
-                double y2 = elem->DoubleAttribute("y2");
-                //! Get the translation values
-                double translate_x1 = 0.0, translate_y1 = 0.0;
-                //! Get the rotation values
-                int degrees = 0;
 
-                //! Get the transform attribute
-                const char* transform_attr = elem->Attribute("transform");
-                const char* transform_origin_attr = elem->Attribute("transform-origin");
+                Point start {
+                    elem->IntAttribute("x1"),
+                    elem->IntAttribute("y1")
+                };
 
-                //! A point for the start of the line
-                Point p1;
-                //! Set the X coordinate of the start of the line
-                p1.x = x1;
-                //! Set the Y coordinate of the start of the line
-                p1.y = y1;
+                Point end {
+                    elem->IntAttribute("x2"),
+                    elem->IntAttribute("y2")
+                };
 
-                //! A point for the end of the line
-                Point p2;
-                //! Set the X coordinate of the end of the line
-                p2.x = x2;
-                //! Set the Y coordinate of the end of the line
-                p2.y = y2;
+                Line* line = new Line(fill, start, end);
 
-                //! Check if there is a transform attribute
-                if (transform_attr != nullptr) {
-                    //! Get the transform attribute
-                    const char* translate_str = strstr(transform_attr, "translate");
-                    const char* rotate_str = strstr(transform_attr, "rotate");
-                    const char* scale_str = strstr(transform_attr, "scale");
-
-                    //! Check if there is a translate attribute
-                    if (translate_str != nullptr) {
-                        if (sscanf(translate_str, "translate(%lf %lf)", &translate_x1, &translate_y1) == 2) {
-                            //! Translate the X coordinate of the start of the line
-                            p1.x += translate_x1;
-                            //! Translate the Y coordinate of the start of the line
-                            p1.y += translate_y1;
-                            //! Translate the X coordinate of the end of the line
-                            p2.x += translate_x1;
-                            //! Translate the Y coordinate of the end of the line
-                            p2.y += translate_y1;
-                        }
-                    } else if (rotate_str != nullptr) {
-                        if (sscanf(rotate_str, "rotate(%d)", &degrees) == 1) {
-                            if (transform_origin_attr != nullptr) {
-                                Point origin;
-                                sscanf(transform_origin_attr, "%d %d", &origin.x, &origin.y);
-                                //! Rotate the start of the line with the origin
-                                p1 = p1.rotate(origin, degrees);
-                                //! Rotate the end of the line with the origin
-                                p2 = p2.rotate(origin, degrees);
-                            } else {
-                                Point origin;
-                                origin.x = 0;
-                                origin.y = 0;
-                                //! Rotate the start of the line
-                                p1 = p1.rotate(origin, degrees);
-                                //! Rotate the end of the line
-                                p2 = p2.rotate(origin, degrees);
-                            }
-                        }
-                    } else if (scale_str != nullptr) {
-                        int scale = 0;
-                        if (sscanf(scale_str, "scale(%d)", &scale) == 1) {
-                            if (transform_origin_attr != nullptr) {
-                                Point origin;
-                                sscanf(transform_origin_attr, "%d %d", &origin.x, &origin.y);
-                                //! Scale the start of the line with the origin
-                                p1 = p1.scale(origin, scale);
-                                //! Scale the end of the line with the origin
-                                p2 = p2.scale(origin, scale);
-                            } else {
-                                Point origin;
-                                origin.x = 0;
-                                origin.y = 0;
-                                //! Scale the start of the line
-                                p1 = p1.scale(origin, scale);
-                                //! Scale the end of the line
-                                p2 = p2.scale(origin, scale);
-                            }
-                        }
-                    }
-                } else {
-                    //! If there is no transform attribute
-                    //! Set the X coordinate of the start of the line
-                    p1.x = x1;
-                    //! Set the Y coordinate of the start of the line
-                    p1.y = y1;
-                    //! Set the X coordinate of the end of the line
-                    p2.x = x2;
-                    //! Set the Y coordinate of the end of the line
-                    p2.y = y2;
-                }
+                apply_transform(line, elem);
 
                 //! Add the line to the vector of SVG elements
-                svg_elements.push_back(new Line(fill, p1, p2));
+                svg_elements.push_back(line);
             } else if (elem_name == "polyline") {
                 Color fill = parse_color(elem->Attribute("stroke"));
 

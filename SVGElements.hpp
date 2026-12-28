@@ -112,36 +112,17 @@ namespace svg {
         std::vector<Point> points;
     };
 
-    /************************************************************
-    * @class Line:
-    *
-    * @brief A class that represents a line in a SVG image. This class inherits from SVGElements and provides funcionality to define and draw a line with determined stroke color and points.
-    ************************************************************/
-    class Line : public SVGElement {
+    class Line : public Polyline {
+        // a polyline with only 2 points (start and end)
     public:
-        /************************************************************
-        * @brief Constructor for Line. Initializes the Line object with the specified stroke color and points.
-        *
-        * @param stroke is the color of the line
-        * @param start is the point where the line starts
-        * @param end is the point where the line ends
-        ************************************************************/
+        /**
+         * Line constructor
+         *
+         * @param stroke - The color of the line
+         * @param start - The point where the line starts
+         * @param end - The point where the line ends
+         */
         Line(const Color& stroke, const Point& start, const Point& end);
-
-        /************************************************************
-        * @brief Draws the line on a PNG image. This function overrides the draw method of the SVGElement class and draws the line on the PNG image.
-        *
-        * @param img is the PNG image where the line will be drawn
-        ************************************************************/
-        void draw(PNGImage& img) const override;
-
-    private:
-        //! Color of the line.
-        Color stroke;
-        //! Start point of the line.
-        Point start;
-        //! End point of the line.
-        Point end;
     };
 
     /************************************************************

@@ -65,11 +65,8 @@ namespace svg {
     Line::Line(const Color& stroke,
                const Point& start,
                const Point& end)
-        : stroke(stroke), start(start), end(end) {}
-
-    void Line::draw(PNGImage& img) const {
-        img.draw_line(start, end, stroke);
-    }
+        // not ambiguos since we there is only the constructor using vector
+        : Polyline(stroke, {start, end}) {}
 
     Polygon::Polygon(const Color& fill,
                      const std::vector<Point>& points)
