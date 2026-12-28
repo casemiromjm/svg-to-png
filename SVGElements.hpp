@@ -81,6 +81,9 @@ namespace svg {
          * @param radius - The radius of the circle
          */
         Circle(const Color& fill, const Point& center, const int radius);
+        Circle(const Circle&) = default;
+
+        Circle* clone() const override;
 
         // inherits all other methods from the ellipse
     };
@@ -129,6 +132,9 @@ namespace svg {
          * @param end - The point where the line ends
          */
         Line(const Color& stroke, const Point& start, const Point& end);
+        Line(const Line&) = default;
+
+        Line* clone() const override;
     };
 
     class Polygon : public SVGElement {
@@ -168,6 +174,9 @@ namespace svg {
              const int width,
              const int height
         );
+        Rect(const Rect&) = default;
+
+        Rect* clone() const override;
     };
 
     class GroupElement : public SVGElement {

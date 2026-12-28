@@ -38,6 +38,10 @@ namespace svg {
                    const int radius)
         : Ellipse(fill, center, {radius, radius}) {}
 
+    Circle* Circle::clone() const {
+        return new Circle(*this);
+    }
+
     Polyline::Polyline(const Color& stroke,
                        const std::vector<Point>& points)
         : stroke(stroke), points(points) {}
@@ -75,6 +79,10 @@ namespace svg {
                const Point& end)
         // not ambiguos since we there is only the constructor using vector
         : Polyline(stroke, {start, end}) {}
+
+    Line* Line::clone() const {
+        return new Line(*this);
+    }
 
     Polygon::Polygon(const Color& fill,
                      const std::vector<Point>& points)
@@ -119,6 +127,10 @@ namespace svg {
                 Point{top_left.x, top_left.y + height - 1}                      // bottom left
             }
         ) {}
+
+    Rect* Rect::clone() const {
+        return new Rect(*this);
+    }
 
     // create an empty vector by default
     GroupElement::GroupElement() = default;
