@@ -13,10 +13,9 @@ namespace svg {
         SVGElement();
         virtual ~SVGElement();
         virtual void draw(PNGImage& img) const = 0;
-        // TODO: temporary as {} so there is no compile error, but it should be pure virtual
-        virtual void translate(const Point& offset) {}
-        virtual void rotate(const Point& origin, int degrees) {}
-        virtual void scale(const Point& origin, int v) {}
+        virtual void translate(const Point& offset) = 0;
+        virtual void rotate(const Point& origin, int degrees) = 0;
+        virtual void scale(const Point& origin, int v) = 0;
     };
 
     // Declaration of namespace functions
@@ -162,49 +161,44 @@ namespace svg {
         );
     };
 
-    /************************************************************
-    * @class GroupElement
-    *
-    * @brief A class that represents a group of SVG elements in a SVG image. This class inherits from SVGElements and provides funcionality to define and draw a group of SVG elements.
-    ************************************************************/
     class GroupElement : public SVGElement {
     public:
-        /************************************************************
-        * @brief Constructor for GroupElement. Initializes the GroupElement object with an empty vector of SVG elements.
-        *
-        ************************************************************/
+
+        /**
+         * Initializes the GroupElement object with an empty vector of SVG elements.
+         */
         GroupElement();
 
-        /************************************************************
-        * @brief Destructor for GroupElement. Deletes all the SVG elements in the group.
-        *
-        ************************************************************/
-        ~GroupElement() {
-            for (auto element : elements) {
-                delete element;
-            }
-        }
-
-        /************************************************************
-        * @brief Constructor for GroupElement. Initializes the GroupElement object with the specified vector of SVG elements.
-        *
-        * @param elements is a vector of SVG elements that will be grouped together
-        ************************************************************/
+        /**
+         * Initializes the GroupElement object with the specified vector of SVG elements.
+         *
+         * @param elements - A vector of SVG elements that will be grouped together
+         */
         GroupElement(const std::vector<SVGElement*>& elements);
 
-        /************************************************************
-        * @brief Draws the group of SVG elements on a PNG image. This function overrides the draw method of the SVGElement class and draws the group of SVG elements on the PNG image.
-        *
-        * @param img is the PNG image where the group of SVG elements will be drawn
-        ************************************************************/
+        // copy constructor. Disabled for safety!
+        GroupElement(const GroupElement&) = delete;
+
+        /**
+         * Deletes all the SVG elements in the group.
+         */
+        ~GroupElement();
+
+        // assignment (copy) operator. Disabled for safety!
+        GroupElement& operator=(const GroupElement&) = delete;
+
         void draw(PNGImage& img) const override;
 
-        /************************************************************
-        * @brief Adds an SVG element to the group of SVG elements.
-        *
-        * @param element is the SVG element that will be added to the group
-        ************************************************************/
+        /**
+         * Adds an SVG element to the group of SVG elements.
+         *
+         * @param element - The SVG element that will be added to the group
+         */
         void addElement(SVGElement* element);
+
+        void translate(const Point& offset) override;
+        void scale(const Point& origin, int v) override;
+        void rotate(const Point& origin, int degrees) override;
 
     private:
         //! Vector of SVG elements that are grouped together.

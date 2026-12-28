@@ -108,12 +108,39 @@ namespace svg {
             }
         ) {}
 
+    // create an empty vector by default
+    GroupElement::GroupElement() = default;
+
     GroupElement::GroupElement(const std::vector<SVGElement*>& elements)
         : elements(elements) {}
+
+    GroupElement::~GroupElement() {
+        for (auto element : elements) {
+            delete element;
+        }
+    }
 
     void GroupElement::draw(PNGImage& img) const {
         for (const auto& element : elements) {
             element->draw(img);
+        }
+    }
+
+    void GroupElement::rotate(const Point &origin, int degrees) {
+        for (auto el : elements) {
+            el->rotate(origin, degrees);
+        }
+    }
+
+    void GroupElement::translate(const Point &offset) {
+        for (auto el : elements) {
+            el->translate(offset);
+        }
+    }
+
+    void GroupElement::scale(const Point &origin, int v) {
+        for (auto el : elements) {
+            el->scale(origin, v);
         }
     }
 

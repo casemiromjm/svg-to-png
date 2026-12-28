@@ -9,6 +9,70 @@ using namespace std;
 using namespace tinyxml2;
 
 namespace svg {
+    // internal helpers (kind of a TOC)
+    void apply_transform(SVGElement* element, const XMLElement* xml_elem);
+    vector<Point> parse_points(const XMLElement* xml_elem);
+    Ellipse* parse_ellipse(const XMLElement* xml_elem);
+    Circle* parse_circle(const XMLElement* xml_elem);
+    Polyline* parse_polyline(const XMLElement* xml_elem);
+    Line* parse_line(const XMLElement* xml_elem);
+    Polygon* parse_polygon(const XMLElement* xml_elem);
+    Rect* parse_rect(const XMLElement* xml_elem);
+    GroupElement* parse_group(const XMLElement* xml_elem);
+
+    // Main functions
+
+    SVGElement* parse_element(const XMLElement* xml_elem) {
+        string elem_name = xml_elem->Name();
+
+        SVGElement* svg_elem = nullptr;
+
+        if (elem_name == "circle") {
+            svg_elem = parse_circle(xml_elem);
+        } else if (elem_name == "ellipse") {
+            svg_elem = parse_ellipse(xml_elem);
+        } else if (elem_name == "line") {
+            svg_elem = parse_line(xml_elem);
+        } else if (elem_name == "polyline") {
+            svg_elem = parse_polyline(xml_elem);
+        } else if (elem_name == "polygon") {
+            svg_elem = parse_polygon(xml_elem);
+        } else if (elem_name == "rect") {
+            svg_elem = parse_rect(xml_elem);
+        } else if (elem_name == "g") {
+            svg_elem = parse_group(xml_elem);
+        }
+
+        return svg_elem;
+    }
+
+    void readSVG(const string& svg_file, Point& dimensions, vector<SVGElement*>& svg_elements) {
+        XMLDocument doc;
+        XMLError r = doc.LoadFile(svg_file.c_str());
+
+        if (r != XML_SUCCESS) {
+            throw runtime_error("Unable to load " + svg_file);
+        }
+
+        const XMLElement* xml_elem = doc.RootElement();
+
+        dimensions.x = xml_elem->IntAttribute("width");
+        dimensions.y = xml_elem->IntAttribute("height");
+
+        // init reading
+        const XMLElement* elem = xml_elem->FirstChildElement();
+
+        while (elem) {
+
+            SVGElement* svg_elem = parse_element(elem);
+            svg_elements.push_back(svg_elem);
+
+            //! Move to the next element
+            elem = elem->NextSiblingElement();
+        }
+    }
+
+    // Helpers definition
 
     /**
      * Apply all found transformations
@@ -75,126 +139,113 @@ namespace svg {
         return points;
     }
 
-    void readSVG(const string& svg_file, Point& dimensions, vector<SVGElement*>& svg_elements) {
-        XMLDocument doc;
-        XMLError r = doc.LoadFile(svg_file.c_str());
+    Circle* parse_circle(const XMLElement* xml_elem) {
+        Color fill = parse_color(xml_elem->Attribute("fill"));
 
-        if (r != XML_SUCCESS) {
-            throw runtime_error("Unable to load " + svg_file);
+        Point center {
+            xml_elem->IntAttribute("cx"),
+            xml_elem->IntAttribute("cy")
+        };
+        int r = xml_elem->IntAttribute("r");
+
+        Circle* circle = new Circle(fill, center, r);
+        apply_transform(circle, xml_elem);
+
+        return circle;
+    }
+
+    Ellipse* parse_ellipse(const XMLElement* xml_elem) {
+        // center of the ellipse
+        Point center {
+            xml_elem->IntAttribute("cx"),
+            xml_elem->IntAttribute("cy")
+        };
+
+        // ellipse radii
+        Point radii {
+            xml_elem->IntAttribute("rx"),
+            xml_elem->IntAttribute("ry")
+        };
+
+        Color fill = parse_color(xml_elem->Attribute("fill"));
+
+        Ellipse* ellipse = new Ellipse(fill, center, radii);
+        apply_transform(ellipse, xml_elem);
+
+        return ellipse;
+    }
+
+    Polyline* parse_polyline(const XMLElement* xml_elem) {
+        Color fill = parse_color(xml_elem->Attribute("stroke"));
+
+        vector<Point> points = parse_points(xml_elem);
+
+        Polyline* polyline = new Polyline(fill, points);
+        apply_transform(polyline, xml_elem);
+
+        return polyline;
+    }
+
+    Line* parse_line(const XMLElement* xml_elem) {
+        Color fill = parse_color(xml_elem->Attribute("stroke"));
+
+        Point start {
+            xml_elem->IntAttribute("x1"),
+            xml_elem->IntAttribute("y1")
+        };
+
+        Point end {
+            xml_elem->IntAttribute("x2"),
+            xml_elem->IntAttribute("y2")
+        };
+
+        Line* line = new Line(fill, start, end);
+        apply_transform(line, xml_elem);
+
+        return line;
+    }
+
+    Polygon* parse_polygon(const XMLElement* xml_elem) {
+        Color fill = parse_color(xml_elem->Attribute("fill"));
+        vector<Point> points = parse_points(xml_elem);
+
+        Polygon* polygon = new Polygon(fill, points);
+        apply_transform(polygon, xml_elem);
+
+        return polygon;
+    }
+
+    Rect* parse_rect(const XMLElement* xml_elem) {
+        Color fill = parse_color(xml_elem->Attribute("fill"));
+        // "origin" of rect
+        Point top_left {
+            xml_elem->IntAttribute("x"),
+            xml_elem->IntAttribute("y")
+        };
+
+        int width = xml_elem->IntAttribute("width");
+        int height = xml_elem->IntAttribute("height");
+
+        Rect* rect = new Rect(fill, top_left, width, height);
+        apply_transform(rect, xml_elem);
+
+        return rect;
+    }
+
+    GroupElement* parse_group(const XMLElement* xml_elem) {
+        GroupElement* group = new GroupElement();
+
+        const XMLElement* curr = xml_elem->FirstChildElement();
+
+        while (curr) {
+            SVGElement* svg_elem = parse_element(curr);
+            group->addElement(svg_elem);
+
+            curr = curr->NextSiblingElement();
         }
 
-        const XMLElement* xml_elem = doc.RootElement();
+        apply_transform(group, xml_elem);
 
-        dimensions.x = xml_elem->IntAttribute("width");
-        dimensions.y = xml_elem->IntAttribute("height");
-
-        // init reading
-        const XMLElement* elem = xml_elem->FirstChildElement();
-
-        while (elem) {
-            const string elem_name = elem->Name();
-
-            if (elem_name == "circle") {
-                Color fill = parse_color(elem->Attribute("fill"));
-
-                Point center {
-                    elem->IntAttribute("cx"),
-                    elem->IntAttribute("cy")
-                };
-                int r = elem->IntAttribute("r");
-
-                Circle* circle = new Circle(fill, center, r);
-
-                apply_transform(circle, elem);
-
-                //! Add the circle to the vector of SVG elements
-                svg_elements.push_back(circle);
-            } else if (elem_name == "ellipse") {
-
-                // center of the ellipse
-                Point center {
-                    elem->IntAttribute("cx"),
-                    elem->IntAttribute("cy")
-                };
-
-                // ellipse radii
-                Point radii {
-                    elem->IntAttribute("rx"),
-                    elem->IntAttribute("ry")
-                };
-
-                Color fill = parse_color(elem->Attribute("fill"));
-
-                Ellipse* ellipse_ptr = new Ellipse(fill, center, radii);
-
-                apply_transform(ellipse_ptr, elem);
-
-                // Add the ellipse to the vector of SVG elements
-                svg_elements.push_back(ellipse_ptr);
-            } else if (elem_name == "line") {
-                Color fill = parse_color(elem->Attribute("stroke"));
-
-                Point start {
-                    elem->IntAttribute("x1"),
-                    elem->IntAttribute("y1")
-                };
-
-                Point end {
-                    elem->IntAttribute("x2"),
-                    elem->IntAttribute("y2")
-                };
-
-                Line* line = new Line(fill, start, end);
-
-                apply_transform(line, elem);
-
-                //! Add the line to the vector of SVG elements
-                svg_elements.push_back(line);
-            } else if (elem_name == "polyline") {
-                Color fill = parse_color(elem->Attribute("stroke"));
-
-                vector<Point> points = parse_points(elem);
-
-                Polyline* polyline = new Polyline(fill, points);
-                apply_transform(polyline, elem);
-
-                //! Add the polyline to the vector of SVG elements
-                svg_elements.push_back(polyline);
-            } else if (elem_name == "polygon") {
-                Color fill = parse_color(elem->Attribute("fill"));
-                vector<Point> points = parse_points(elem);
-
-                Polygon* polygon = new Polygon(fill, points);
-                apply_transform(polygon, elem);
-
-                //! Add the polygon to the vector of SVG elements
-                svg_elements.push_back(polygon);
-            } else if (elem_name == "rect") {
-                Color fill = parse_color(elem->Attribute("fill"));
-                // "origin" of rect
-                Point top_left {
-                    elem->IntAttribute("x"),
-                    elem->IntAttribute("y")
-                };
-
-                int width = elem->IntAttribute("width");
-                int height = elem->IntAttribute("height");
-
-                Rect* rect = new Rect(fill, top_left, width, height);
-                apply_transform(rect, elem);
-
-                //! Add the rectangle to the vector of SVG elements
-                svg_elements.push_back(rect);
-            }
-            // else if (strcmp(elem_name, "g") == 0) {
-            //     std::vector<SVGElement*> elements;
-            //     GroupElement* group = new GroupElement(elements);
-            //     readGroup(elem, group);
-            //     svg_elements.push_back(group);
-            // }
-
-            //! Move to the next element
-            elem = elem->NextSiblingElement();
-        }
+        return group;
     }
 }
