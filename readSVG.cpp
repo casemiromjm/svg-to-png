@@ -54,7 +54,10 @@ namespace svg {
 
         string id = xml_elem->Attribute("id") ? xml_elem->Attribute("id") : "";
         if (!id.empty()) {
-            id_to_elem[id] = svg_elem;
+            // sanity check if an SVG redefines an ID
+            delete id_to_elem[id];
+
+            id_to_elem[id] = svg_elem->clone();
         }
 
         return svg_elem;
@@ -86,6 +89,11 @@ namespace svg {
 
             //! Move to the next element
             elem = elem->NextSiblingElement();
+        }
+
+        // delete pointers so there is no leaking
+        for (auto& entry : id_to_elem) {
+            delete entry.second;
         }
     }
 
