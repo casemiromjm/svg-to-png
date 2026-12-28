@@ -47,6 +47,7 @@ Example:
 - line
 - polygon
 - rect
+- group
 
 ### Transforms
 
