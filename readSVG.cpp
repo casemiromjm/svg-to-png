@@ -1,5 +1,6 @@
 #include <sstream>
 #include <stdexcept>
+#include <vector>
 
 #include "SVGElements.hpp"
 #include "external/tinyxml2/tinyxml2.h"
@@ -15,7 +16,7 @@ namespace svg {
      * @param element - SVGElement to be transformed
      * @param xml_elem - The original XML Node
      */
-    void apply_transform(SVGElement* element, XMLElement* xml_elem) {
+    void apply_transform(SVGElement* element, const XMLElement* xml_elem) {
         const char* transform_attr = xml_elem->Attribute("transform");
         if (transform_attr == nullptr) return;
 
@@ -51,6 +52,29 @@ namespace svg {
         }
     }
 
+    /**
+     * Given a XMLElement, parse all points (int points attribute) to a vector<Point>
+     */
+    vector<Point> parse_points(const XMLElement* xml_elem) {
+        vector<Point> points;
+        istringstream pss(xml_elem->Attribute("points"));
+        string point_str;
+        while (pss >> point_str) {
+            // prepare point str { x,y => x y}
+            for (char& c : point_str) {
+                if (c == ',') c = ' ';
+            }
+
+            istringstream nums(point_str);
+            Point point;
+            nums >> point.x >> point.y;
+
+            points.push_back(point);
+        }
+
+        return points;
+    }
+
     void readSVG(const string& svg_file, Point& dimensions, vector<SVGElement*>& svg_elements) {
         XMLDocument doc;
         XMLError r = doc.LoadFile(svg_file.c_str());
@@ -59,13 +83,13 @@ namespace svg {
             throw runtime_error("Unable to load " + svg_file);
         }
 
-        XMLElement* xml_elem = doc.RootElement();
+        const XMLElement* xml_elem = doc.RootElement();
 
         dimensions.x = xml_elem->IntAttribute("width");
         dimensions.y = xml_elem->IntAttribute("height");
 
         // init reading
-        XMLElement* elem = xml_elem->FirstChildElement();
+        const XMLElement* elem = xml_elem->FirstChildElement();
 
         while (elem) {
             const string elem_name = elem->Name();
@@ -129,21 +153,7 @@ namespace svg {
             } else if (elem_name == "polyline") {
                 Color fill = parse_color(elem->Attribute("stroke"));
 
-                vector<Point> points;
-                istringstream pss(elem->Attribute("points"));
-                string point_str;
-                while (pss >> point_str) {
-                    // prepare point str { x,y => x y}
-                    for (char& c : point_str) {
-                        if (c == ',') c = ' ';
-                    }
-
-                    istringstream nums(point_str);
-                    Point point;
-                    nums >> point.x >> point.y;
-
-                    points.push_back(point);
-                }
+                vector<Point> points = parse_points(elem);
 
                 Polyline* polyline = new Polyline(fill, points);
                 apply_transform(polyline, elem);
@@ -151,7 +161,6 @@ namespace svg {
                 //! Add the polyline to the vector of SVG elements
                 svg_elements.push_back(polyline);
             } else if (elem_name == "polygon") {
-                //! If the element is a polygon
                 Color fill = parse_color(elem->Attribute("fill"));
                 //! Vector of points for the polygon
                 vector<Point> points;
