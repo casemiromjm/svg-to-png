@@ -51,7 +51,8 @@ namespace svg {
     }
 
     void Polyline::draw(PNGImage& img) const {
-        for (size_t i = 0; i < points.size() - 1; i++) {
+        // this is safer than using i < points.size() - 1. the second cause an underflow problem when the polyline is empty (size_t goes to larger num instead of a negative)
+        for (size_t i = 0; i + 1 < points.size(); i++) {
             img.draw_line(points[i], points[i + 1], stroke);
         }
     }
