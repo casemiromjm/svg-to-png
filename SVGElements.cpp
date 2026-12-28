@@ -44,6 +44,24 @@ namespace svg {
         }
     }
 
+    void Polyline::translate(const Point &offset) {
+        for (Point& p : points) {
+            p = p.translate(offset);
+        }
+    }
+
+    void Polyline::scale(const Point &origin, int v) {
+        for (Point& p : points) {
+            p = p.scale(origin, v);
+        }
+    }
+
+    void Polyline::rotate(const Point &origin, int degrees) {
+        for (Point& p : points) {
+            p = p.rotate(origin, degrees);
+        }
+    }
+
     Line::Line(const Color& stroke,
                const Point& start,
                const Point& end)

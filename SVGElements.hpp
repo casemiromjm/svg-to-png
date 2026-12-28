@@ -81,27 +81,29 @@ namespace svg {
         // inherits all other methods from the ellipse
     };
 
-    /************************************************************
-    * @class Polyline
-    *
-    * @brief A class that represents a polyline in a SVG image. This class inherits from SVGElements and provides funcionality to define and draw a polyline with determined stroke color and points.
-    ************************************************************/
+    /**
+     * Represents an SVG polyline
+     */
     class Polyline : public SVGElement {
     public:
-        /************************************************************
-        * @brief Constructor for Polyline. Initializes the Polyline object with the specified stroke color and points.
-        *
-        * @param stroke is the color of the polyline
-        * @param points is a vector of points that define the polyline
-        ************************************************************/
+        /**
+         * Initializes the Polyline object with the specified stroke color and points.
+         *
+         * @param stroke - The color of the polyline
+         * @param points - A vector of points that define the polyline
+         */
         Polyline(const Color& stroke, const std::vector<Point>& points);
 
-        /************************************************************
-        * @brief Draws the polyline on a PNG image. This function overrides the draw method of the SVGElement class and draws the polyline on the PNG image.
-        *
-        * @param img is the PNG image where the polyline will be drawn
-        ************************************************************/
+        /**
+         * Draws the polyline on a PNG image.
+         *
+         * @param img - The PNG image where the polyline will be draw
+         */
         void draw(PNGImage& img) const override;
+
+        void translate(const Point& offset) override;
+        void scale(const Point& origin, int v) override;
+        void rotate(const Point& origin, int degrees) override;
 
     private:
         //! Color of the polyline.

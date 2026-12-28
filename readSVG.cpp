@@ -215,82 +215,29 @@ namespace svg {
                 //! Add the line to the vector of SVG elements
                 svg_elements.push_back(new Line(fill, p1, p2));
             } else if (elem_name == "polyline") {
-                //! If the element is a polyline
-                //! Get the color of the polyline
                 Color fill = parse_color(elem->Attribute("stroke"));
+
                 vector<Point> points;
-                const char* points_str = elem->Attribute("points");
-                char* point_str = strtok((char*)points_str, " ");
-
-                while (point_str) {
-                    Point p;
-                    double translate_x = 0.0, translate_y = 0.0;
-                    int degrees = 0;
-                    const char* transform_attr = elem->Attribute("transform");
-                    const char* transform_origin_attr = elem->Attribute("transform-origin");
-
-                    if (transform_attr != nullptr) {
-                        const char* translate_str = strstr(transform_attr, "translate");
-                        const char* rotate_str = strstr(transform_attr, "rotate");
-                        const char* scale_str = strstr(transform_attr, "scale");
-
-                        if (translate_str != nullptr) {
-                            if (sscanf(translate_str, "translate(%lf %lf)", &translate_x, &translate_y) == 2) {
-                                sscanf(point_str, "%d,%d", &p.x, &p.y);
-                                point_str = strtok(NULL, " ");
-                                p.x += translate_x;
-                                p.y += translate_y;
-                                points.push_back(p);
-                            }
-                        } else if (rotate_str != nullptr) {
-                            if (sscanf(rotate_str, "rotate(%d)", &degrees) == 1) {
-                                if (transform_origin_attr != nullptr) {
-                                    sscanf(point_str, "%d,%d", &p.x, &p.y);
-                                    point_str = strtok(NULL, " ");
-                                    Point origin;
-                                    sscanf(transform_origin_attr, "%d %d", &origin.x, &origin.y);
-                                    p = p.rotate(origin, degrees);
-                                    points.push_back(p);
-                                } else {
-                                    sscanf(point_str, "%d,%d", &p.x, &p.y);
-                                    point_str = strtok(NULL, " ");
-                                    Point origin;
-                                    origin.x = 0;
-                                    origin.y = 0;
-                                    p = p.rotate(origin, degrees);
-                                    points.push_back(p);
-                                }
-                            }
-                        } else if (scale_str != nullptr) {
-                            int scale = 0;
-                            if (sscanf(scale_str, "scale(%d)", &scale) == 1) {
-                                if (transform_origin_attr != nullptr) {
-                                    sscanf(point_str, "%d,%d", &p.x, &p.y);
-                                    point_str = strtok(NULL, " ");
-                                    Point origin;
-                                    sscanf(transform_origin_attr, "%d %d", &origin.x, &origin.y);
-                                    p = p.scale(origin, scale);
-                                    points.push_back(p);
-                                } else {
-                                    sscanf(point_str, "%d,%d", &p.x, &p.y);
-                                    point_str = strtok(NULL, " ");
-                                    Point origin;
-                                    origin.x = 0;
-                                    origin.y = 0;
-                                    p = p.scale(origin, scale);
-                                    points.push_back(p);
-                                }
-                            }
-                        }
-                    } else {
-                        sscanf(point_str, "%d,%d", &p.x, &p.y);
-                        points.push_back(p);
-                        point_str = strtok(NULL, " ");
+                istringstream pss(elem->Attribute("points"));
+                string point_str;
+                while (pss >> point_str) {
+                    // prepare point str { x,y => x y}
+                    for (char& c : point_str) {
+                        if (c == ',') c = ' ';
                     }
+
+                    istringstream nums(point_str);
+                    Point point;
+                    nums >> point.x >> point.y;
+
+                    points.push_back(point);
                 }
 
+                Polyline* polyline = new Polyline(fill, points);
+                apply_transform(polyline, elem);
+
                 //! Add the polyline to the vector of SVG elements
-                svg_elements.push_back(new Polyline(fill, points));
+                svg_elements.push_back(polyline);
             } else if (elem_name == "polygon") {
                 //! If the element is a polygon
                 Color fill = parse_color(elem->Attribute("fill"));
