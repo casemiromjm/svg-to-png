@@ -69,3 +69,8 @@ iOSInjectionProject/
 
 delivery.zip
 output/
+test
+test_log.txt
+*.a
+svgtopng
+xmldump
