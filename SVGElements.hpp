@@ -13,10 +13,9 @@ namespace svg {
         SVGElement();
         virtual ~SVGElement();
         virtual void draw(PNGImage& img) const = 0;
-        // TODO: temporary as {} so there is no compile error, but it should be pure virtual
-        virtual void translate(const Point& offset) {}
-        virtual void rotate(const Point& origin, int degrees) {}
-        virtual void scale(const Point& origin, int v) {}
+        virtual void translate(const Point& offset) = 0;
+        virtual void rotate(const Point& origin, int degrees) = 0;
+        virtual void scale(const Point& origin, int v) = 0;
     };
 
     // Declaration of namespace functions
