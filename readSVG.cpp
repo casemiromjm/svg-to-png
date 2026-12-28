@@ -46,6 +46,10 @@ namespace svg {
             svg_elem = parse_group(xml_elem, id_to_elem);
         } else if (elem_name == "use") {
             svg_elem = parse_use(xml_elem, id_to_elem);
+        } else {
+            // unknown tag
+            // this may cause a leak if we are not in CLI (living pointers are not deleted)
+            throw runtime_error("Unsupported SVG element: " + elem_name);
         }
 
         string id = xml_elem->Attribute("id") ? xml_elem->Attribute("id") : "";
