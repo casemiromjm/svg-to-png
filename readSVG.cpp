@@ -9,6 +9,70 @@ using namespace std;
 using namespace tinyxml2;
 
 namespace svg {
+    // internal helpers (kind of a TOC)
+    void apply_transform(SVGElement* element, const XMLElement* xml_elem);
+    vector<Point> parse_points(const XMLElement* xml_elem);
+    Ellipse* parse_ellipse(const XMLElement* xml_elem);
+    Circle* parse_circle(const XMLElement* xml_elem);
+    Polyline* parse_polyline(const XMLElement* xml_elem);
+    Line* parse_line(const XMLElement* xml_elem);
+    Polygon* parse_polygon(const XMLElement* xml_elem);
+    Rect* parse_rect(const XMLElement* xml_elem);
+    GroupElement* parse_group(const XMLElement* xml_elem);
+
+    // Main functions
+
+    SVGElement* parse_element(const XMLElement* xml_elem) {
+        string elem_name = xml_elem->Name();
+
+        SVGElement* svg_elem = nullptr;
+
+        if (elem_name == "circle") {
+            svg_elem = parse_circle(xml_elem);
+        } else if (elem_name == "ellipse") {
+            svg_elem = parse_ellipse(xml_elem);
+        } else if (elem_name == "line") {
+            svg_elem = parse_line(xml_elem);
+        } else if (elem_name == "polyline") {
+            svg_elem = parse_polyline(xml_elem);
+        } else if (elem_name == "polygon") {
+            svg_elem = parse_polygon(xml_elem);
+        } else if (elem_name == "rect") {
+            svg_elem = parse_rect(xml_elem);
+        } else if (elem_name == "g") {
+            svg_elem = parse_group(xml_elem);
+        }
+
+        return svg_elem;
+    }
+
+    void readSVG(const string& svg_file, Point& dimensions, vector<SVGElement*>& svg_elements) {
+        XMLDocument doc;
+        XMLError r = doc.LoadFile(svg_file.c_str());
+
+        if (r != XML_SUCCESS) {
+            throw runtime_error("Unable to load " + svg_file);
+        }
+
+        const XMLElement* xml_elem = doc.RootElement();
+
+        dimensions.x = xml_elem->IntAttribute("width");
+        dimensions.y = xml_elem->IntAttribute("height");
+
+        // init reading
+        const XMLElement* elem = xml_elem->FirstChildElement();
+
+        while (elem) {
+
+            SVGElement* svg_elem = parse_element(elem);
+            svg_elements.push_back(svg_elem);
+
+            //! Move to the next element
+            elem = elem->NextSiblingElement();
+        }
+    }
+
+    // Helpers definition
 
     /**
      * Apply all found transformations
@@ -169,36 +233,13 @@ namespace svg {
     }
 
     GroupElement* parse_group(const XMLElement* xml_elem) {
-    GroupElement* group = new GroupElement();
+        GroupElement* group = new GroupElement();
 
         const XMLElement* curr = xml_elem->FirstChildElement();
 
         while (curr) {
-            string elem_name = curr->Name();
-
-            if (elem_name == "g") {
-                // need to create a new group!
-                GroupElement* nested_group = parse_group(curr);
-                group->addElement(nested_group);
-            } else if (elem_name == "circle") {
-                Circle* circle = parse_circle(curr);
-                group->addElement(circle);
-            } else if (elem_name == "ellipse") {
-                Ellipse* ellipse = parse_ellipse(curr);
-                group->addElement(ellipse);
-            } else if (elem_name == "polyline") {
-                Polyline* polyline = parse_polyline(curr);
-                group->addElement(polyline);
-            } else if (elem_name == "line") {
-                Line* line = parse_line(curr);
-                group->addElement(line);
-            } else if (elem_name == "polygon") {
-                Polygon* polygon = parse_polygon(curr);
-                group->addElement(polygon);
-            } else if (elem_name == "rect") {
-                Rect* rect = parse_rect(curr);
-                group->addElement(rect);
-            }
+            SVGElement* svg_elem = parse_element(curr);
+            group->addElement(svg_elem);
 
             curr = curr->NextSiblingElement();
         }
@@ -206,64 +247,5 @@ namespace svg {
         apply_transform(group, xml_elem);
 
         return group;
-    }
-
-    void readSVG(const string& svg_file, Point& dimensions, vector<SVGElement*>& svg_elements) {
-        XMLDocument doc;
-        XMLError r = doc.LoadFile(svg_file.c_str());
-
-        if (r != XML_SUCCESS) {
-            throw runtime_error("Unable to load " + svg_file);
-        }
-
-        const XMLElement* xml_elem = doc.RootElement();
-
-        dimensions.x = xml_elem->IntAttribute("width");
-        dimensions.y = xml_elem->IntAttribute("height");
-
-        // init reading
-        const XMLElement* elem = xml_elem->FirstChildElement();
-
-        while (elem) {
-            const string elem_name = elem->Name();
-
-            if (elem_name == "circle") {
-                Circle* circle = parse_circle(elem);
-
-                //! Add the circle to the vector of SVG elements
-                svg_elements.push_back(circle);
-            } else if (elem_name == "ellipse") {
-                Ellipse* ellipse = parse_ellipse(elem);
-
-                // Add the ellipse to the vector of SVG elements
-                svg_elements.push_back(ellipse);
-            } else if (elem_name == "line") {
-                Line* line = parse_line(elem);
-
-                //! Add the line to the vector of SVG elements
-                svg_elements.push_back(line);
-            } else if (elem_name == "polyline") {
-                Polyline* polyline = parse_polyline(elem);
-                //! Add the polyline to the vector of SVG elements
-                svg_elements.push_back(polyline);
-            } else if (elem_name == "polygon") {
-                Polygon* polygon = parse_polygon(elem);
-
-                //! Add the polygon to the vector of SVG elements
-                svg_elements.push_back(polygon);
-            } else if (elem_name == "rect") {
-                Rect* rect = parse_rect(elem);
-
-                //! Add the rectangle to the vector of SVG elements
-                svg_elements.push_back(rect);
-            } else if (elem_name == "g") {
-                GroupElement* group = parse_group(elem);
-
-                svg_elements.push_back(group);
-            }
-
-            //! Move to the next element
-            elem = elem->NextSiblingElement();
-        }
     }
 }
