@@ -146,46 +146,20 @@ namespace svg {
         std::vector<Point> points;
     };
 
-    /************************************************************
-    * @class Rect
-    *
-    * @brief A class that represents a rectangle in a SVG image. This class inherits from SVGElements and provides funcionality to define and draw a rectangle with determined fill color and points.
-    ************************************************************/
-    class Rect : public SVGElement {
+    class Rect : public Polygon {
+        // a Polygon with 4 points
     public:
-        /************************************************************
-        * @brief Constructor for Rect. Initializes the Rect object with the specified fill color and points.
-        *
-        * @param fill is the color of the rectangle
-        * @param top_left is the point where the top left corner of the rectangle is
-        * @param top_right is the point where the top right corner of the rectangle is
-        * @param bottom_right is the point where the bottom right corner of the rectangle is
-        * @param bottom_left is the point where the bottom left corner of the rectangle is
-        ************************************************************/
+        /**
+         * @param fill - The color of the rectangle
+         * @param top_left - Top left corner point of rect (the origin)
+         * @param width - rect width
+         * @param height - rect height
+         */
         Rect(const Color& fill,
              const Point& top_left,
-             const Point& top_right,
-             const Point& bottom_right,
-             const Point& bottom_left);
-
-        /************************************************************
-        * @brief Draws the rectangle on a PNG image. This function overrides the draw method of the SVGElement class and draws the rectangle on the PNG image.
-        *
-        * @param img is the PNG image where the rectangle will be drawn
-        ************************************************************/
-        void draw(PNGImage& img) const override;
-
-    private:
-        //! Color of the rectangle.
-        Color fill;
-        //! Top left corner of the rectangle.
-        Point top_left;
-        //! Top right corner of the rectangle.
-        Point top_right;
-        //! Bottom right corner of the rectangle.
-        Point bottom_right;
-        //! Bottom left corner of the rectangle.
-        Point bottom_left;
+             const int width,
+             const int height
+        );
     };
 
     /************************************************************

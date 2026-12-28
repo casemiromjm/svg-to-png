@@ -171,146 +171,20 @@ namespace svg {
                 svg_elements.push_back(polygon);
             } else if (elem_name == "rect") {
                 Color fill = parse_color(elem->Attribute("fill"));
-                //! Get the X coordinate of the top left corner of the rectangle
-                double x = elem->DoubleAttribute("x");
-                //! Get the Y coordinate of the top left corner of the rectangle
-                double y = elem->DoubleAttribute("y");
-                //! Get the width of the rectangle
-                double width = elem->DoubleAttribute("width");
-                //! Get the height of the rectangle
-                double height = elem->DoubleAttribute("height");
-                //! Get the translation values
-                double translate_x = 0.0, translate_y = 0.0;
-                //! Get the rotation values
-                int degrees = 0;
-                //! Get the transform attribute
-                const char* transform_attr = elem->Attribute("transform");
-                const char* transform_origin_attr = elem->Attribute("transform-origin");
+                // "origin" of rect
+                Point top_left {
+                    elem->IntAttribute("x"),
+                    elem->IntAttribute("y")
+                };
 
-                //! Define the top left corner of the rectangle
-                Point t_l;
-                t_l.x = x;
-                t_l.y = y;
+                int width = elem->IntAttribute("width");
+                int height = elem->IntAttribute("height");
 
-                //! Define the top right corner of the rectangle
-                Point t_r;
-                t_r.x = x + width - 1;
-                t_r.y = y;
-
-                //! Define the bottom right corner of the rectangle
-                Point b_r;
-                b_r.x = x + width - 1;
-                b_r.y = y + height - 1;
-
-                //! Define the bottom left corner of the rectangle
-                Point b_l;
-                b_l.x = x;
-                b_l.y = y + height - 1;
-
-                //! Check if there is a transform attribute
-                if (transform_attr != nullptr) {
-                    //! Get the transform attribute
-                    const char* translate_str = strstr(transform_attr, "translate");
-                    const char* rotate_str = strstr(transform_attr, "rotate");
-                    const char* scale_str = strstr(transform_attr, "scale");
-
-                    //! Check if there is a translate attribute
-                    if (translate_str != nullptr) {
-                        if (sscanf(translate_str, "translate(%lf %lf)", &translate_x, &translate_y) == 2) {
-                            //! Translate the X coordinate of the top left corner of the rectangle
-                            t_l.x += translate_x;
-                            //! Translate the Y coordinate of the top left corner of the rectangle
-                            t_l.y += translate_y;
-                            //! Translate the X coordinate of the top right corner of the rectangle
-                            t_r.x += translate_x;
-                            //! Translate the Y coordinate of the top right corner of the rectangle
-                            t_r.y += translate_y;
-                            //! Translate the X coordinate of the bottom right corner of the rectangle
-                            b_r.x += translate_x;
-                            //! Translate the Y coordinate of the bottom right corner of the rectangle
-                            b_r.y += translate_y;
-                            //! Translate the X coordinate of the bottom left corner of the rectangle
-                            b_l.x += translate_x;
-                            //! Translate the Y coordinate of the bottom left corner of the rectangle
-                            b_l.y += translate_y;
-                        } else if (sscanf(translate_str, "translate(%lf,%lf)", &translate_x, &translate_y) == 2) {
-                            //! Does the same thing as the previous one, but it handles the case where the translate attribute is written with a comma instead of a space
-                            t_l.x += translate_x;
-                            t_l.y += translate_y;
-                            t_r.x += translate_x;
-                            t_r.y += translate_y;
-                            b_r.x += translate_x;
-                            b_r.y += translate_y;
-                            b_l.x += translate_x;
-                            b_l.y += translate_y;
-                        }
-                    } else if (rotate_str != nullptr) {
-                        //! Check if there is a rotate attribute
-                        if (sscanf(rotate_str, "rotate(%d)", &degrees) == 1) {
-                            //! Check if there is a transform-origin attribute
-                            if (transform_origin_attr != nullptr) {
-                                Point origin;
-                                sscanf(transform_origin_attr, "%d %d", &origin.x, &origin.y);
-
-                                //! Rotate the top left corner of the rectangle with the origin
-                                t_l = t_l.rotate(origin, degrees);
-                                //! Rotate the top right corner of the rectangle with the origin
-                                t_r = t_r.rotate(origin, degrees);
-                                //! Rotate the bottom right corner of the rectangle with the origin
-                                b_r = b_r.rotate(origin, degrees);
-                                //! Rotate the bottom left corner of the rectangle with the origin
-                                b_l = b_l.rotate(origin, degrees);
-                            } else {
-                                Point origin;
-                                origin.x = 0;
-                                origin.y = 0;
-                                //! Rotate the top left corner of the rectangle
-                                t_l = t_l.rotate(origin, degrees);
-                                //! Rotate the top right corner of the rectangle
-                                t_r = t_r.rotate(origin, degrees);
-                                //! Rotate the bottom right corner of the rectangle
-                                b_r = b_r.rotate(origin, degrees);
-                                //! Rotate the bottom left corner of the rectangle
-                                b_l = b_l.rotate(origin, degrees);
-                            }
-                        }
-                    } else if (scale_str != nullptr) {
-                        //! Check if there is a scale attribute
-                        int scale = 0;
-                        if (sscanf(scale_str, "scale(%d)", &scale) == 1) {
-                            //! Check if there is a transform-origin attribute
-                            if (transform_origin_attr != nullptr) {
-                                Point origin;
-                                sscanf(transform_origin_attr, "%d %d", &origin.x, &origin.y);
-
-                                //! Scale the top left corner of the rectangle with the origin
-                                t_l = t_l.scale(origin, scale);
-                                //! Scale the top right corner of the rectangle with the origin
-                                t_r = t_r.scale(origin, scale);
-                                //! Scale the bottom right corner of the rectangle with the origin
-                                b_r = b_r.scale(origin, scale);
-                                //! Scale the bottom left corner of the rectangle with the origin
-                                b_l = b_l.scale(origin, scale);
-                            } else {
-                                Point origin;
-                                origin.x = 0;
-                                origin.y = 0;
-
-                                //! Scale the top left corner of the rectangle
-                                t_l = t_l.scale(origin, scale);
-                                //! Scale the top right corner of the rectangle
-                                t_r = t_r.scale(origin, scale);
-                                //! Scale the bottom right corner of the rectangle
-                                b_r = b_r.scale(origin, scale);
-                                //! Scale the bottom left corner of the rectangle
-                                b_l = b_l.scale(origin, scale);
-                            }
-                        }
-                    }
-                }
+                Rect* rect = new Rect(fill, top_left, width, height);
+                apply_transform(rect, elem);
 
                 //! Add the rectangle to the vector of SVG elements
-                svg_elements.push_back(new Rect(fill, t_l, t_r, b_r, b_l));
+                svg_elements.push_back(rect);
             }
             // else if (strcmp(elem_name, "g") == 0) {
             //     std::vector<SVGElement*> elements;

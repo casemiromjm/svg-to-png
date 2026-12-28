@@ -96,24 +96,17 @@ namespace svg {
 
     Rect::Rect(const Color& fill,
                const Point& top_left,
-               const Point& top_right,
-               const Point& bottom_right,
-               const Point& bottom_left)
-        : fill(fill),
-          top_left(top_left),
-          top_right(top_right),
-          bottom_right(bottom_right),
-          bottom_left(bottom_left) {}
-
-    void Rect::draw(PNGImage& img) const {
-        std::vector<Point> points;
-        points.push_back(top_left);
-        points.push_back(top_right);
-        points.push_back(bottom_right);
-        points.push_back(bottom_left);
-
-        img.draw_polygon(points, fill);
-    }
+               const int width,
+               const int height)
+        : Polygon(
+            fill,
+            {
+                top_left,
+                Point{top_left.x + width - 1, top_left.y},                      // top right
+                Point{top_left.x + width - 1, top_left.y + height - 1},         // bottom right
+                Point{top_left.x, top_left.y + height - 1}                      // bottom left
+            }
+        ) {}
 
     GroupElement::GroupElement(const std::vector<SVGElement*>& elements)
         : elements(elements) {}
