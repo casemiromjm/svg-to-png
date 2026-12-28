@@ -162,108 +162,14 @@ namespace svg {
                 svg_elements.push_back(polyline);
             } else if (elem_name == "polygon") {
                 Color fill = parse_color(elem->Attribute("fill"));
-                //! Vector of points for the polygon
-                vector<Point> points;
-                //! Get the points of the polygon
-                const char* points_str = elem->Attribute("points");
-                //! Tokenize the points string
-                char* point_str = strtok((char*)points_str, " ");
+                vector<Point> points = parse_points(elem);
 
-                //! Loop through all the points
-                while (point_str) {
-                    //! Point for the polygon
-                    Point p;
-                    //! Get the translation values
-                    double translate_x = 0.0, translate_y = 0.0;
-                    //! Get the rotation values
-                    int degrees = 0;
-                    //! Get the transform attribute
-                    const char* transform_attr = elem->Attribute("transform");
-                    const char* transform_origin_attr = elem->Attribute("transform-origin");
-
-                    //! Check if there is a transform attribute
-                    if (transform_attr != nullptr) {
-                        //! Get the transform attribute
-                        const char* translate_str = strstr(transform_attr, "translate");
-                        const char* rotate_str = strstr(transform_attr, "rotate");
-                        const char* scale_str = strstr(transform_attr, "scale");
-
-                        //! Check if there is a translate attribute
-                        if (translate_str != nullptr) {
-                            if (sscanf(translate_str, "translate(%lf %lf)", &translate_x, &translate_y) == 2) {
-                                sscanf(point_str, "%d,%d", &p.x, &p.y);
-                                point_str = strtok(NULL, " ");
-                                //! Translate the X coordinate of the point
-                                p.x += translate_x;
-                                //! Translate the Y coordinate of the point
-                                p.y += translate_y;
-                                //! Add the point to the vector of points
-                                points.push_back(p);
-                            }
-                        } else if (rotate_str != nullptr) {
-                            //! Check if there is a rotate attribute
-                            if (sscanf(rotate_str, "rotate(%d)", &degrees) == 1) {
-                                if (transform_origin_attr != nullptr) {
-                                    sscanf(point_str, "%d,%d", &p.x, &p.y);
-                                    point_str = strtok(NULL, " ");
-                                    Point origin;
-                                    sscanf(transform_origin_attr, "%d %d", &origin.x, &origin.y);
-                                    //! Rotate the point with the origin
-                                    p = p.rotate(origin, degrees);
-                                    //! Add the point to the vector of points
-                                    points.push_back(p);
-                                } else {
-                                    sscanf(point_str, "%d,%d", &p.x, &p.y);
-                                    point_str = strtok(NULL, " ");
-                                    Point origin;
-                                    origin.x = 0;
-                                    origin.y = 0;
-                                    //! Rotate the point
-                                    p = p.rotate(origin, degrees);
-                                    //! Add the point to the vector of points
-                                    points.push_back(p);
-                                }
-                            }
-                        } else if (scale_str != nullptr) {
-                            //! Check if there is a scale attribute
-                            int scale = 0;
-                            if (sscanf(scale_str, "scale(%d)", &scale) == 1) {
-                                if (transform_origin_attr != nullptr) {
-                                    sscanf(point_str, "%d,%d", &p.x, &p.y);
-                                    point_str = strtok(NULL, " ");
-                                    Point origin;
-                                    sscanf(transform_origin_attr, "%d %d", &origin.x, &origin.y);
-                                    //! Scale the point with the origin
-                                    p = p.scale(origin, scale);
-                                    //! Add the point to the vector of points
-                                    points.push_back(p);
-                                } else {
-                                    sscanf(point_str, "%d,%d", &p.x, &p.y);
-                                    point_str = strtok(NULL, " ");
-                                    Point origin;
-                                    origin.x = 0;
-                                    origin.y = 0;
-                                    //! Scale the point
-                                    p = p.scale(origin, scale);
-                                    //! Add the point to the vector of points
-                                    points.push_back(p);
-                                }
-                            }
-                        }
-                    } else {
-                        //! If there is no transform attribute
-                        sscanf(point_str, "%d,%d", &p.x, &p.y);
-                        //! Add the point to the vector of points
-                        points.push_back(p);
-                        point_str = strtok(NULL, " ");
-                    }
-                }
+                Polygon* polygon = new Polygon(fill, points);
+                apply_transform(polygon, elem);
 
                 //! Add the polygon to the vector of SVG elements
-                svg_elements.push_back(new Polygon(fill, points));
+                svg_elements.push_back(polygon);
             } else if (elem_name == "rect") {
-                //! If the element is a rectangle
-                //! Get the color of the rectangle
                 Color fill = parse_color(elem->Attribute("fill"));
                 //! Get the X coordinate of the top left corner of the rectangle
                 double x = elem->DoubleAttribute("x");

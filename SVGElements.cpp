@@ -76,6 +76,24 @@ namespace svg {
         img.draw_polygon(points, fill);
     }
 
+    void Polygon::translate(const Point &offset) {
+        for (Point& p : points) {
+            p = p.translate(offset);
+        }
+    }
+
+    void Polygon::scale(const Point &origin, int v) {
+        for (Point& p : points) {
+            p = p.scale(origin, v);
+        }
+    }
+
+    void Polygon::rotate(const Point &origin, int degrees) {
+        for (Point& p : points) {
+            p = p.rotate(origin, degrees);
+        }
+    }
+
     Rect::Rect(const Color& fill,
                const Point& top_left,
                const Point& top_right,

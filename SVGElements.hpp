@@ -125,27 +125,19 @@ namespace svg {
         Line(const Color& stroke, const Point& start, const Point& end);
     };
 
-    /************************************************************
-    * @class Polygon
-    *
-    * @brief A class that represents a polygon in a SVG image. This class inherits from SVGElements and provides funcionality to define and draw a polygon with determined fill color and points.
-    ************************************************************/
     class Polygon : public SVGElement {
     public:
-        /************************************************************
-        * @brief Constructor for Polygon. Initializes the Polygon object with the specified fill color and points.
-        *
-        * @param fill is the color of the polygon
-        * @param points is a vector of points that define the polygon
-        ************************************************************/
+        /**
+         *
+         * @param fill - The color of the polygon
+         * @param points - vector of points that define the polygon
+         */
         Polygon(const Color& fill, const std::vector<Point>& points);
 
-        /************************************************************
-        * @brief Draws the polygon on a PNG image. This function overrides the draw method of the SVGElement class and draws the polygon on the PNG image.
-        *
-        * @param img is the PNG image where the polygon will be drawn
-        ************************************************************/
         void draw(PNGImage& img) const override;
+        void translate(const Point& offset) override;
+        void scale(const Point& origin, int v) override;
+        void rotate(const Point& origin, int degrees) override;
 
     private:
         //! Color of the polygon.
