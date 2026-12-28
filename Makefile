@@ -53,7 +53,7 @@ test-circle: test
 	@echo
 	./test rotate_circle
 	@echo
-	./test scale_circl
+	./test scale_circle
 
 test-ellipse: test
 	./test ellipse
